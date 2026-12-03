@@ -1,26 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
+using PatientMicroService.Classes;
+using PatientMicroService.Services;
+using SharedDtoLibrary;
 
 namespace PatientMicroService.Controllers
 {
+
+
     [ApiController]
     [Route("[controller]")]
     public class PatientMSController : ControllerBase
     {
-        private static readonly string[] Summaries =
-        [
-            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-        ];
 
-        [HttpGet(Name = "GetWeatherForecast")]
-        public IEnumerable<Patient> Get()
+        private readonly IPatientMSService _patientservice;
+
+        public PatientMSController(IPatientMSService patientservice)
         {
-            return Enumerable.Range(1, 5).Select(index => new Patient
-            {
-                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                TemperatureC = Random.Shared.Next(-20, 55),
-                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
-            })
-            .ToArray();
+            _patientservice = patientservice;
+        }
+
+        [HttpGet(Name = "GetAllPatients")]
+        public IEnumerable<PatientDto> GetAllPatientDtos([FromQuery] string patientSurname)
+        {
+            return _patientservice.GetAllPatientDtos();
         }
     }
 }

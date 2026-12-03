@@ -1,3 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using PatientMicroService;
+using PatientMicroService.Referential;
+using PatientMicroService.Seed;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,12 +12,21 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+
+
+var referentialConnectionString = builder.Configuration.GetConnectionString("PatientMSReferential") ?? 
+    throw new InvalidOperationException("Connection string 'PatientMSReferential' not found.");
+
+builder.Services.AddDbContext<PatientMSReferential>(options =>
+options.UseSqlServer(referentialConnectionString));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.SeedDatabase();
 }
 
 app.UseHttpsRedirection();
@@ -19,5 +34,14 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+var optionsBuilder = new DbContextOptionsBuilder<PatientMSReferential>();
+
+optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=PatientMSReferential;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True");
+
+//using var context = new PatientMSReferential(optionsBuilder.Options);
+//bool canConnect = context.Database.CanConnect();
+//Console.WriteLine(canConnect ? "SQL Connection OK" : "SQL connection failed");
+
 
 app.Run();
