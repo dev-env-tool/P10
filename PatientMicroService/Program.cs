@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PatientMicroService;
 using PatientMicroService.Referential;
+using PatientMicroService.Repositories;
 using PatientMicroService.Seed;
+using PatientMicroService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +14,8 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-
+builder.Services.AddScoped<IPatientMSService, PatientMSService>();
+builder.Services.AddScoped<IPatientMSRepository, PatientMSRepository>();
 
 var referentialConnectionString = builder.Configuration.GetConnectionString("PatientMSReferential") ?? 
     throw new InvalidOperationException("Connection string 'PatientMSReferential' not found.");
@@ -39,9 +42,9 @@ var optionsBuilder = new DbContextOptionsBuilder<PatientMSReferential>();
 
 optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=PatientMSReferential;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True");
 
-//using var context = new PatientMSReferential(optionsBuilder.Options);
-//bool canConnect = context.Database.CanConnect();
-//Console.WriteLine(canConnect ? "SQL Connection OK" : "SQL connection failed");
+using var context = new PatientMSReferential(optionsBuilder.Options);
+bool canConnect = context.Database.CanConnect();
+Console.WriteLine(canConnect ? "SQL Connection OK" : "SQL connection failed");
 
 
 app.Run();

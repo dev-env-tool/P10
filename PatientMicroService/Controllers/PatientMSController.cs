@@ -20,7 +20,7 @@ namespace PatientMicroService.Controllers
         }
 
         [HttpGet(Name = "GetAllPatients")]
-        public IEnumerable<PatientDto> GetAllPatientDtos([FromQuery] string patientSurname)
+        public IEnumerable<PatientDto> GetAllPatientDtos()
         {
             return _patientservice.GetAllPatientDtos();
         }
