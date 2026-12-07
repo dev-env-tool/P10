@@ -1,4 +1,4 @@
-namespace MedilaboSolutionsGateway
+namespace GatewayMicroService
 {
     public class WeatherForecast
     {

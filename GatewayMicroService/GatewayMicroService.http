@@ -1,0 +1,6 @@
+@GatewayMicroService_HostAddress = http://localhost:5084
+
+GET {{GatewayMicroService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
