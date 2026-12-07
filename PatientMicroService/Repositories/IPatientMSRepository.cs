@@ -4,10 +4,10 @@ namespace PatientMicroService.Repositories
 {
     public interface IPatientMSRepository
     {
-        IEnumerable<Patient> GetAllPatients();
-        void CreatePatient(IEnumerable<Patient> patient);
-        void UpdatePatient(IEnumerable<Patient> patient);
-        void DeletePatient(Guid id);
+        List<Patient> GetAllPatients();
+        void CreatePatients(IEnumerable<Patient> patient);
+        void UpdatePatients(IEnumerable<Patient> patient);
+        void DeletePatientById(Guid id);
         Patient GetPatientById(Guid id);
 
     }

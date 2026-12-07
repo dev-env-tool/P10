@@ -1,5 +1,3 @@
-using System.Net.Mail;
-using static PatientMicroService.Classes.HelperEnum;
 
 namespace PatientMicroService.Classes
 {

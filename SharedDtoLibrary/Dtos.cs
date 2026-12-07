@@ -3,7 +3,7 @@
     public class PatientDto
     {
 
-        public Guid PatientIdDto { get; set; }
+        public string PatientIdDto { get; }
         public DateOnly PatientBirthDateDto { get; set; }
         public string PatientSurnameDto { get; set; }
         public string PatientNameDto { get; set; }
@@ -11,11 +11,11 @@
         public string PatientPhoneNumberDto { get; set; }
         public string PatientSexDto { get; set; }
 
-        public PatientDto(Guid patientId, DateOnly patientBirthDateDto,
+        public PatientDto(string patientIdDto, DateOnly patientBirthDateDto,
             string patientSurnameDto, string patientNameDto, string patientAdressDto,
             string patientPhoneNumberDto, string patientSexDto)
         {
-            PatientIdDto = patientId;
+            PatientIdDto = patientIdDto;
             PatientBirthDateDto = patientBirthDateDto;
             PatientSurnameDto = patientSurnameDto;
             PatientNameDto = patientNameDto;

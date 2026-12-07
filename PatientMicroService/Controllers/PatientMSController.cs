@@ -8,7 +8,7 @@ namespace PatientMicroService.Controllers
 
 
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class PatientMSController : ControllerBase
     {
 
@@ -19,10 +19,39 @@ namespace PatientMicroService.Controllers
             _patientservice = patientservice;
         }
 
-        [HttpGet(Name = "GetAllPatients")]
+        [HttpGet]
+        [Route("")]
         public IEnumerable<PatientDto> GetAllPatientDtos()
         {
             return _patientservice.GetAllPatientDtos();
+        }
+
+        [HttpGet]
+        [Route("{patientSurname}")]
+        public IEnumerable<PatientDto> GetPatientDtosBySurname(string patientSurname)
+        {
+            return _patientservice.GetPatientDtosBySurname(patientSurname);
+        }
+
+        [HttpPost]
+        //[Route("")]
+        public void CreatePatientDtos([FromBody] List<PatientDto> patientDto)
+        {
+            _patientservice.CreatePatientDtos(patientDto);
+        }
+
+        [HttpPut]
+        //[Route("")]
+        public void UpdatePatientDtos([FromBody] List<PatientDto> patientDto)
+        {
+            _patientservice.UpdatePatientDtos(patientDto);
+        }
+
+        [HttpDelete]
+        [Route("{patientDtoId}")]
+        public void DeletePatientDto(Guid patientDtoId)
+        {
+            _patientservice.DeletePatientDtoById(patientDtoId);
         }
     }
 }

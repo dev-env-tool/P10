@@ -14,13 +14,13 @@ namespace PatientMicroService.Repositories
             _context = context;
         }
 
-        public IEnumerable<Patient> GetAllPatients()
+        public List<Patient> GetAllPatients()
         {
             IEnumerable<Patient> patients = _context.Patients;
-            return patients;
+            return patients.ToList();
         }
 
-        public void CreatePatient(IEnumerable<Patient> patients)
+        public void CreatePatients(IEnumerable<Patient> patients)
         {
             if (patients != null)
             {
@@ -31,7 +31,7 @@ namespace PatientMicroService.Repositories
                 } 
             }
         }
-        public void UpdatePatient(IEnumerable<Patient> patients)
+        public void UpdatePatients(IEnumerable<Patient> patients)
         {
             if (patients != null)
             {
@@ -43,7 +43,7 @@ namespace PatientMicroService.Repositories
             }
         }
 
-        public void DeletePatient(Guid id)
+        public void DeletePatientById(Guid id)
         {
             Patient patient = _context!.Patients.First(p => p.PatientId == id);
             if (patient != null)
