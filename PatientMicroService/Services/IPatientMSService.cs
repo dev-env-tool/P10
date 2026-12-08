@@ -1,5 +1,5 @@
 ﻿using PatientMicroService.Classes;
-using SharedDtoLibrary;
+using SharedLibrary;
 
 namespace PatientMicroService.Services
 {

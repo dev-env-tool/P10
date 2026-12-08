@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using PatientMicroService;
-using PatientMicroService.Referential;
 using PatientMicroService.Repositories;
-using PatientMicroService.Seed;
+using PatientMicroService.Referential;
 using PatientMicroService.Services;
+using PatientMicroService;
+using SharedLibrary;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +40,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseMiddleware<RestrictAccessMiddleware>();
 
 app.MapControllers();
 

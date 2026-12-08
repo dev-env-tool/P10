@@ -1,4 +1,4 @@
-﻿namespace SharedDtoLibrary
+﻿namespace SharedLibrary
 {
     public class PatientDto
     {

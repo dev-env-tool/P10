@@ -1,7 +1,6 @@
-using GatewayMicroService.Dto;
 using GatewayMicroService.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using GatewayMicroService.Dto;
 
 namespace GatewayMicroService.Controllers
 {

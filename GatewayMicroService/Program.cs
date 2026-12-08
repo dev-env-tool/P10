@@ -1,4 +1,5 @@
 using GatewayMicroService.Data;
+using GatewayMicroService.Middlewares;
 using GatewayMicroService.Seed;
 using GatewayMicroService.Services;
 using Microsoft.AspNetCore.Identity;
@@ -46,11 +47,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseMiddleware<InterceptMiddleware>();
 app.UseAuthorization();
-
 app.MapControllers();
-
 
 await IdentitySeedData.EnsurePopulated(app);
 

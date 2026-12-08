@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using PatientMicroService.Classes;
 using PatientMicroService.Services;
-using SharedDtoLibrary;
+using SharedLibrary;
 
 namespace PatientMicroService.Controllers
 {
