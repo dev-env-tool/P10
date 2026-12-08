@@ -1,7 +1,12 @@
 using GatewayMicroService.Data;
 using GatewayMicroService.Seed;
+using GatewayMicroService.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Ocelot.Cache.Middleware;
+using Ocelot.DependencyInjection;
+using Ocelot.Middleware;
+using P7CreateRestApi.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,9 +21,21 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser>()
 builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlServer(builder.Configuration.GetConnectionString("GatewayMicroServiceIdentity")));
 
+builder.Services.AddScoped<ILoginService ,LoginService>();
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange: true);
+builder.Services.AddOcelot();
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(
+        builder =>
+        {
+            builder.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin();
+        });
+});
 
 var app = builder.Build();
 
@@ -37,4 +54,5 @@ app.MapControllers();
 
 await IdentitySeedData.EnsurePopulated(app);
 
+app.UseOcelot().Wait();
 app.Run();
