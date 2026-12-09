@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GatewayMicroService.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261207153604_MigrationForIdentity")]
-    partial class MigrationForIdentity
+    [Migration("20261209082002_Migration0912")]
+    partial class Migration0912
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

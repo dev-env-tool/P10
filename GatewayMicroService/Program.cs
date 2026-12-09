@@ -1,3 +1,4 @@
+using GatewayMicroService;
 using GatewayMicroService.Data;
 using GatewayMicroService.Middlewares;
 using GatewayMicroService.Seed;
@@ -44,10 +45,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MigrateDatabase();
 }
 
 app.UseHttpsRedirection();
 app.UseMiddleware<InterceptMiddleware>();
+app.UseMiddleware<ConnectionCheckMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 

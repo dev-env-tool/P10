@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace GatewayMicroService.Migrations
 {
     /// <inheritdoc />
-    public partial class MigrationForIdentity : Migration
+    public partial class Migration0912 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
