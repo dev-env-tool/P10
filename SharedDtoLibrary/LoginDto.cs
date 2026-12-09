@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GatewayMicroService.Dto
+namespace SharedLibrary
 {
     [NotMapped]
     public class LoginDto

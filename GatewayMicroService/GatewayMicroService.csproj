@@ -30,4 +30,8 @@
     <Folder Include="Classes\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SharedDtoLibrary\SharedLibrary.csproj" />
+  </ItemGroup>
+
 </Project>

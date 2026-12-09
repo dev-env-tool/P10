@@ -1,5 +1,5 @@
-﻿using GatewayMicroService.Dto;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using SharedLibrary;
 
 namespace GatewayMicroService.Services
 {

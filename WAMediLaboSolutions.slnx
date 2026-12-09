@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="GatewayMicroService/GatewayMicroService.csproj" Id="10d5c637-b31d-4345-ae7b-dd6706b1904b" />
+  <Project Path="MicroFrontEnd/MicroFrontEnd.csproj" Id="0b86f4bd-baac-4c27-86c1-9ee865cdcdaa" />
   <Project Path="PatientMicroService/PatientMicroService.csproj" Id="40cda48b-3aae-4cb6-89a4-556f4420cdd6" />
   <Project Path="SharedDtoLibrary/SharedLibrary.csproj" Id="8cc11873-a891-40df-a097-e0eab8246943" />
 </Solution>
