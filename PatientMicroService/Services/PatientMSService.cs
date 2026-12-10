@@ -52,7 +52,7 @@ namespace PatientMicroService.Services
             foreach (Patient patient in patientEntities)
             {
                 patientsDto.Add(new PatientDto(patient.PatientId.ToString(),patient.PatientBirthDate,patient.PatientSurname,
-                    patient.PatientName,patient.PatientAdress,patient.PatientSex,patient.PatientPhoneNumber));
+                    patient.PatientName, patient.PatientSex, patient.PatientAdress, patient.PatientPhoneNumber));
             }
             return patientsDto;
         }
@@ -63,7 +63,7 @@ namespace PatientMicroService.Services
             foreach (PatientDto patientDto in patientEntities)
             {  
                 patients.Add(new Patient(Guid.NewGuid(), patientDto.PatientBirthDateDto, patientDto.PatientSurnameDto,
-                    patientDto.PatientNameDto, patientDto.PatientAdressDto, patientDto.PatientSexDto, patientDto.PatientPhoneNumberDto));
+                    patientDto.PatientNameDto, patientDto.PatientSexDto, patientDto.PatientAdressDto,  patientDto.PatientPhoneNumberDto));
             }
             return patients;
         }

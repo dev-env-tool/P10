@@ -1,0 +1,80 @@
+﻿@page "/patient"
+@using System.Net
+@using DevExpress.Blazor
+@using SharedLibrary
+@attribute [StreamRendering]
+@inject HttpClient httpClient
+@inject IHostEnvironment HostEnvironment
+
+<PageTitle>Patient</PageTitle>
+
+<h1>Patients</h1>
+
+
+@if(statusMessage == null)
+{
+    <p><em>Loading...</em></p>
+}
+
+
+@if (statusMessage != null)
+{
+    <p><em>@statusMessage</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Surname</th>
+                <th>Name</th>
+                <th>BirthDate</th>
+                <th>Sex</th>
+                <th>Address</th>
+                <th>PhoneNumber</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var patientDto in patientDtosList)
+            {
+                <tr>
+                    <td>@patientDto.PatientSurnameDto</td>
+                    <td>@patientDto.PatientNameDto</td>
+                    <td>@patientDto.PatientBirthDateDto</td>
+                    <td>@patientDto.PatientSexDto</td>
+                    <td>@patientDto.PatientAdressDto</td>
+                    <td>@patientDto.PatientPhoneNumberDto</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+
+    private string? statusMessage = null;
+
+    List<PatientDto> patientDtosList = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await httpClient.GetAsync("api/patientms");
+
+        if(result.IsSuccessStatusCode)
+        {
+            var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
+            foreach(var patientDto in patientDtos.Result)
+            {
+                patientDtosList.Add(patientDto);
+            }
+        }
+        else
+        {
+            statusMessage = result.ToString();
+        }          
+    }
+}

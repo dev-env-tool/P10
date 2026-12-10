@@ -29,7 +29,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
-        options.SignIn.RequireConfirmedAccount = true;
+        options.SignIn.RequireConfirmedAccount = false;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -38,10 +38,16 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
-builder.Services.AddHttpClient("MicroFrontEnd", client =>
+builder.Services.AddScoped(sp => new HttpClient
 {
-    client.BaseAddress = new Uri("https://localhost:7000/");
+    BaseAddress = new Uri("https://localhost:7000/")
 });
+
+
+//builder.Services.AddHttpClient("MicroFrontEnd", client =>
+//{
+//    client.BaseAddress = new Uri("https://localhost:7000/");
+//});
 
 //builder.Services.AddScoped(implementationFactory: IServiceProvider sp => new HttpClient { BaseAddress = new Uri(uriString: "https://localhost:7000/") });
 var app = builder.Build();
