@@ -51,7 +51,7 @@ namespace PatientMicroService.Services
             List<PatientDto> patientsDto = new List<PatientDto>();
             foreach (Patient patient in patientEntities)
             {
-                patientsDto.Add(new PatientDto(patient.PatientId.ToString(),patient.PatientBirthDate,patient.PatientSurname,
+                patientsDto.Add(new PatientDto(patient.PatientId,patient.PatientBirthDate,patient.PatientSurname,
                     patient.PatientName, patient.PatientSex, patient.PatientAdress, patient.PatientPhoneNumber));
             }
             return patientsDto;

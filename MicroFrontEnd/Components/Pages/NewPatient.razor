@@ -10,7 +10,7 @@
 
 <PageTitle>New patient</PageTitle>
 
-<h1>Patients</h1>
+<h1>New patient</h1>
 <div class="row">
     <div class="col-lg-6">
         <section>
@@ -66,7 +66,7 @@
     private PatientDto patientDtoGet { get; set; }
 
     
-    protected override void OnInitialized() => patientDtoGet ??= new("", new DateOnly(1980, 12, 31), "Surname", "Name", "Sex", "Address", "Phone");
+    protected override void OnInitialized() => patientDtoGet ??= new(Guid.NewGuid(), new DateOnly(1980, 12, 31), "Surname", "Name", "Sex", "Address", "Phone");
 
 
 

@@ -1,0 +1,107 @@
+﻿@page "/patienteditor"
+
+
+@using MicroFrontEnd.Components.Account.Shared
+@using Microsoft.AspNetCore.Authentication
+@using SharedLibrary
+@attribute [StreamRendering]
+@inject HttpClient httpClient
+
+
+<PageTitle>Patient Editor</PageTitle>
+
+<h1>Patient Editor</h1>
+<div class="row">
+    <div class="col-lg-6">
+        <section>
+            <EditForm Model="patientDtoGet" method="post" OnSubmit="PostPatientDto" FormName="newPatientDto">
+                <DataAnnotationsValidator />
+                <hr />                       
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientDtoGet.PatientSurnameDto" id="patientDtoGet.PatientSurnameDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                        <label for="patientDtoGet.PatientSurnameDto" class="form-label">Surname</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientSurnameDto" class="text-danger" />
+                    </div>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="patientDtoGet.PatientNameDto" id="patientDtoGet.PatientNameDto" class="form-control" aria-required="true" placeholder="Name example" />
+                    <label for="patientDtoGet.PatientNameDto" class="form-label">Name</label>
+                    <ValidationMessage For="() => patientDtoGet.PatientNameDto" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputDate @bind-Value="patientDtoGet.PatientBirthDateDto" id="patientDtoGet.PatientSurnameDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                    <label for="patientDtoGet.PatientSurnameDto" class="form-label">Birth date</label>
+                    <ValidationMessage For="() => patientDtoGet.PatientSurnameDto" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="patientDtoGet.PatientSexDto" id="patientDtoGet.PatientSexDto" class="form-control" aria-required="true" placeholder="Sex" />
+                    <label for="patientDtoGet.PatientSexDto" class="form-label">Sex</label>
+                    <ValidationMessage For="() => patientDtoGet.PatientSexDto" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="patientDtoGet.PatientAdressDto" id="patientDtoGet.PatientAdressDto" class="form-control" aria-required="true" placeholder="Address example" />
+                    <label for="patientDtoGet.PatientAdressDto" class="form-label">Adress</label>
+                    <ValidationMessage For="() => patientDtoGet.PatientAdressDto" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="patientDtoGet.PatientPhoneNumberDto" id="patientDtoGet.PatientPhoneNumberDto" class="form-control" aria-required="true" placeholder="Phone example" />
+                    <label for="patientDtoGet.PatientPhoneNumberDto" class="form-label">Phone</label>
+                    <ValidationMessage For="() => patientDtoGet.PatientPhoneNumberDto" class="text-danger" />
+                </div>
+
+                <div>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+                </div>
+                <h1></h1>
+
+
+
+            </EditForm>
+        </section>
+    </div>
+</div>
+
+
+@code {
+
+    private string? statusMessage = null;
+
+    [SupplyParameterFromForm]
+    private PatientDto patientDtoGet { get; set; }
+
+    List<PatientDto> patientDtosList = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+
+    // protected override void OnInitialized() => patientDtoGet ??= new("", new DateOnly(1980, 12, 31), "Surname", "Name", "Sex", "Address", "Phone");
+
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await httpClient.GetAsync("api/patientms");
+
+        if (result.IsSuccessStatusCode)
+        {
+            var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
+            foreach (var patientDto in patientDtos.Result)
+            {
+                patientDtosList.Add(patientDto);
+            }
+        }
+        else
+        {
+            statusMessage = result.ToString();
+        }
+    }
+
+
+    public async Task PostPatientDto()
+    {
+        
+        
+    }
+
+}

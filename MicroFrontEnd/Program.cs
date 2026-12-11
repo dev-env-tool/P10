@@ -44,12 +44,7 @@ builder.Services.AddScoped(sp => new HttpClient
 });
 
 
-//builder.Services.AddHttpClient("MicroFrontEnd", client =>
-//{
-//    client.BaseAddress = new Uri("https://localhost:7000/");
-//});
 
-//builder.Services.AddScoped(implementationFactory: IServiceProvider sp => new HttpClient { BaseAddress = new Uri(uriString: "https://localhost:7000/") });
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

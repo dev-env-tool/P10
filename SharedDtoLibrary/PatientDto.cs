@@ -5,7 +5,7 @@ namespace SharedLibrary
     public class PatientDto
     {
         
-        public string PatientIdDto { get; }
+        public Guid PatientIdDto { get; }
 
         [Required(ErrorMessage = "Please fill this field")]
         public DateOnly PatientBirthDateDto { get; set; }
@@ -16,7 +16,7 @@ namespace SharedLibrary
         public string PatientPhoneNumberDto { get; set; }
 
 
-        public PatientDto(string patientIdDto, DateOnly patientBirthDateDto,
+        public PatientDto(Guid patientIdDto, DateOnly patientBirthDateDto,
             string patientSurnameDto, string patientNameDto, string patientSexDto, string patientAdressDto,
             string patientPhoneNumberDto)
         {

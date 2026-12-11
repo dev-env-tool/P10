@@ -10,7 +10,21 @@
         }
       ],
       "UpstreamPathTemplate": "/api/patientms",
-      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ]
+      "UpstreamHttpMethod": [ "GET", "POST" ]
+    },
+
+
+    {
+      "UpstreamPathTemplate": "/api/patientms/{patientDtoId}",
+      "UpstreamHttpMethod": [ "GET", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/patientms/{patientDtoId}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "localhost",
+          "Port": 7001
+        }
+      ]
     }
   ],
   "GlobalConfiguration": {

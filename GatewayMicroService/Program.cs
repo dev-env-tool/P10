@@ -50,7 +50,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseMiddleware<InterceptMiddleware>();
-app.UseMiddleware<ConnectionCheckMiddleware>();
+//app.UseMiddleware<ConnectionCheckMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
