@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PatientMicroService.Classes;
 using PatientMicroService.Referential;
+using SharedLibrary;
+using System.Collections;
 using static PatientMicroService.Classes.HelperEnum;
 
 namespace PatientMicroService.Repositories
@@ -31,21 +33,20 @@ namespace PatientMicroService.Repositories
                 } 
             }
         }
-        public void UpdatePatients(IEnumerable<Patient> patients)
+        public void UpdatePatient(Patient patient)
         {
-            if (patients != null)
+            Patient patientToFind = GetPatientById(patient.PatientId);
+
+            if (patientToFind != null)
             {
-                foreach (var patient in patients)
-                {
-                    _context.Entry(patient).State = EntityState.Modified;
-                    _context.SaveChanges();
-                }
+                _context.Entry(patientToFind).CurrentValues.SetValues(patient);
+                _context!.SaveChangesAsync();
             }
         }
 
         public void DeletePatientById(Guid id)
         {
-            Patient patient = _context!.Patients.First(p => p.PatientId == id);
+            Patient patient = GetPatientById(id);
             if (patient != null)
             {
                 _context!.Patients.Remove(patient);

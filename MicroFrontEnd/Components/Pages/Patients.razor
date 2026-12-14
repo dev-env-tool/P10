@@ -1,7 +1,4 @@
 ﻿@page "/patients"
-@using System.Net
-@using DevExpress.Blazor
-@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @using SharedLibrary
 @attribute [StreamRendering]
 @inject HttpClient httpClient
@@ -43,10 +40,12 @@ else
                         <td>@patientDto.PatientNameDto</td>
                         <td>@patientDto.PatientBirthDateDto</td>
                         <td>
-                            <a href="/patienteditor/edit/@patientDto.PatientIdDto" class="btn btn-info">Details</a>
+                            <button type="button" class=" btn btn-info"
+                                    @onclick="() => NavToPatientDtoDetailsById(patientDto.PatientIdDto)">Details</button>
                         </td>
                         <td>
-                            <a href="/patienteditor/edit/@patientDto.PatientIdDto" class="btn btn-warning">Edit</a>
+                            <button type="button" class=" btn btn-info"
+                                    @onclick="() => NavToPatientDtoEditById(patientDto.PatientIdDto)">Edit</button>
                         </td>
                         <td>
                             <button type="button" class=" btn btn-danger" 
@@ -94,7 +93,17 @@ else
         }          
     }
 
+    protected async Task NavToPatientDtoDetailsById(Guid patientIdDto)
+    {
+        string link = string.Concat("/patientdetails/", patientIdDto);
+        NavManager.NavigateTo(link, true);
+    }
 
+    protected async Task NavToPatientDtoEditById(Guid patientIdDto)
+    {
+        string link = string.Concat("/editpatient/", patientIdDto);
+        NavManager.NavigateTo(link, true);
+    }
 
     protected async Task DeletePatient(Guid patientIdDto)
     {

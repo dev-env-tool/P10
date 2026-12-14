@@ -19,17 +19,18 @@ namespace PatientMicroService.Controllers
         }
 
         [HttpGet]
-        [Route("")]
+        //[Route("")]
         public IEnumerable<PatientDto> GetAllPatientDtos()
         {
             return _patientservice.GetAllPatientDtos();
         }
 
+
         [HttpGet]
-        [Route("{patientSurname}")]
-        public IEnumerable<PatientDto> GetPatientDtosBySurname(string patientSurname)
+        [Route("{patientDtoId}")]
+        public IEnumerable<PatientDto> GetPatientDtosById(Guid patientDtoId)
         {
-            return _patientservice.GetPatientDtosBySurname(patientSurname);
+            return _patientservice.GetPatientDtosById(patientDtoId);
         }
 
         [HttpPost]
@@ -41,9 +42,9 @@ namespace PatientMicroService.Controllers
 
         [HttpPut]
         //[Route("")]
-        public void UpdatePatientDtos([FromBody] List<PatientDto> patientDto)
+        public void UpdatePatientDto([FromBody] List<PatientDto> patientDto)
         {
-            _patientservice.UpdatePatientDtos(patientDto);
+            _patientservice.UpdatePatientDto(patientDto);
         }
 
         [HttpDelete]

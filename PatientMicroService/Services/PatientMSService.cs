@@ -26,18 +26,23 @@ namespace PatientMicroService.Services
             IEnumerable<Patient> PatientEntities = _patientRepository.GetAllPatients().Where(p => p.PatientSurname == surname);
             return MapToPatientDto(PatientEntities);
         }
+        public IEnumerable<PatientDto> GetPatientDtosById(Guid patientDtoId)
+        {
+            IEnumerable<Patient> PatientEntities = _patientRepository.GetAllPatients().Where(p => p.PatientId == patientDtoId);
+            return MapToPatientDto(PatientEntities);
+        }
 
         public IEnumerable<Patient> CreatePatientDtos(List<PatientDto> patientsDto)
         {
-            IEnumerable<Patient> patients = MapToPatient(patientsDto);
+            IEnumerable<Patient> patients = MapToNewPatient(patientsDto);
             _patientRepository.CreatePatients(patients);
             return patients;
         }
 
-        public IEnumerable<Patient> UpdatePatientDtos(List<PatientDto> patientsDto)
+        public IEnumerable<Patient> UpdatePatientDto(List<PatientDto> patientsDto)
         {
-            IEnumerable<Patient> patients = MapToPatient(patientsDto);
-            _patientRepository.UpdatePatients(patients);
+            IEnumerable<Patient> patients = MapToExistingPatient(patientsDto);
+            _patientRepository.UpdatePatient(patients.FirstOrDefault());
             return patients;
         }
 
@@ -57,13 +62,24 @@ namespace PatientMicroService.Services
             return patientsDto;
         }
 
-        private static List<Patient> MapToPatient(IEnumerable<PatientDto> patientEntities)
+        private static List<Patient> MapToNewPatient(IEnumerable<PatientDto> patientEntities)
         {
             List<Patient> patients = new List<Patient>();
             foreach (PatientDto patientDto in patientEntities)
             {  
                 patients.Add(new Patient(Guid.NewGuid(), patientDto.PatientBirthDateDto, patientDto.PatientSurnameDto,
                     patientDto.PatientNameDto, patientDto.PatientSexDto, patientDto.PatientAdressDto,  patientDto.PatientPhoneNumberDto));
+            }
+            return patients;
+        }
+
+        private static List<Patient> MapToExistingPatient(IEnumerable<PatientDto> patientEntities)
+        {
+            List<Patient> patients = new List<Patient>();
+            foreach (PatientDto patientDto in patientEntities)
+            {
+                patients.Add(new Patient(patientDto.PatientIdDto, patientDto.PatientBirthDateDto, patientDto.PatientSurnameDto,
+                    patientDto.PatientNameDto, patientDto.PatientSexDto, patientDto.PatientAdressDto, patientDto.PatientPhoneNumberDto));
             }
             return patients;
         }

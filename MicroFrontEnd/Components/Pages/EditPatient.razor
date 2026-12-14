@@ -1,0 +1,135 @@
+﻿@page "/editpatient/{patientDtoId:guid}"
+
+
+@using SharedLibrary
+@attribute [StreamRendering]
+@inject HttpClient httpClient
+@inject IHostEnvironment HostEnvironment
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+
+
+<PageTitle>Edit patient</PageTitle>
+
+<p><em>@statusMessage</em></p>
+<h1>Edit patient</h1>
+@if (patientDtoGet == null)
+{
+    <p><em>Loading ...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-6">
+            <section>
+                <EditForm Model="patientDtoGet" method="post" OnSubmit="PutPatientDto" FormName="newPatientDto">
+                    <DataAnnotationsValidator />
+                    <hr />                       
+                        <div class="form-floating mb-3">
+                            <InputText @bind-Value="patientDtoGet.PatientSurnameDto" id="patientDtoGet.PatientSurnameDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                            <label for="patientDtoGet.PatientSurnameDto" class="form-label">Surname</label>
+                            <ValidationMessage For="() => patientDtoGet.PatientSurnameDto" class="text-danger" />
+                        </div>
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientDtoGet.PatientNameDto" id="patientDtoGet.PatientNameDto" class="form-control" aria-required="true" placeholder="Name example" />
+                        <label for="patientDtoGet.PatientNameDto" class="form-label">Name</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientNameDto" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputDate @bind-Value="patientDtoGet.PatientBirthDateDto" id="patientDtoGet.PatientSurnameDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                        <label for="patientDtoGet.PatientSurnameDto" class="form-label">Birth date</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientSurnameDto" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientDtoGet.PatientSexDto" id="patientDtoGet.PatientSexDto" class="form-control" aria-required="true" placeholder="Sex" />
+                        <label for="patientDtoGet.PatientSexDto" class="form-label">Sex</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientSexDto" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientDtoGet.PatientAdressDto" id="patientDtoGet.PatientAdressDto" class="form-control" aria-required="true" placeholder="Address example" />
+                        <label for="patientDtoGet.PatientAdressDto" class="form-label">Adress</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientAdressDto" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientDtoGet.PatientPhoneNumberDto" id="patientDtoGet.PatientPhoneNumberDto" class="form-control" aria-required="true" placeholder="Phone example" />
+                        <label for="patientDtoGet.PatientPhoneNumberDto" class="form-label">Phone</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientPhoneNumberDto" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <button type="submit" class="w-100 btn btn-lg btn-primary">Edit</button>
+                    </div>
+                    <p><em>@statusMessage</em></p>
+                    <h1></h1>
+
+
+
+                </EditForm>
+            </section>
+        </div>
+    </div>
+
+}
+
+@code {
+
+    private string? statusMessage = null;
+
+    [Parameter]
+    public Guid patientDtoId { get; set; }
+
+    [SupplyParameterFromForm]
+    private PatientDto patientDtoGet { get; set; }
+
+
+    private List<PatientDto> patientDtosList = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string link = "api/patientms/";
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetPatientDtoById(patientDtoId);
+    }
+
+
+    protected async Task GetPatientDtoById(Guid patientIdDto)
+    {
+        string link = string.Concat("api/patientms/", patientIdDto);
+
+        var result = await httpClient.GetAsync(link);
+
+        if (result.IsSuccessStatusCode)
+        {
+            var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
+            patientDtoGet = patientDtos.Result.FirstOrDefault();
+        }
+        else
+        {
+            statusMessage = result.ToString();
+        }
+    }
+
+    public async Task PutPatientDto()
+    {
+        patientDtosList.Add(patientDtoGet);
+        var result = await httpClient.PutAsJsonAsync<List<PatientDto>>(link, patientDtosList);
+
+        if (result.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("/patients", true);
+        }
+        else
+        {
+            patientDtosList.Remove(patientDtoGet);
+            statusMessage = result.ToString();
+        }  
+    }
+
+
+
+}

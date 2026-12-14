@@ -1,22 +1,9 @@
 {
   "Routes": [
-    {
-      "DownstreamPathTemplate": "/api/patientms",
-      "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "localhost",
-          "Port": 7001
-        }
-      ],
-      "UpstreamPathTemplate": "/api/patientms",
-      "UpstreamHttpMethod": [ "GET", "POST" ]
-    },
-
 
     {
       "UpstreamPathTemplate": "/api/patientms/{patientDtoId}",
-      "UpstreamHttpMethod": [ "GET", "PUT", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
       "DownstreamPathTemplate": "/api/patientms/{patientDtoId}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
@@ -26,6 +13,7 @@
         }
       ]
     }
+
   ],
   "GlobalConfiguration": {
     "BaseUrl": "https://localhost:7000"

@@ -6,10 +6,14 @@
 @using SharedLibrary
 @attribute [StreamRendering]
 @inject HttpClient httpClient
+@inject IHostEnvironment HostEnvironment
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
 
 
 <PageTitle>New patient</PageTitle>
 
+<p><em>@statusMessage</em></p>
 <h1>New patient</h1>
 <div class="row">
     <div class="col-lg-6">
@@ -49,8 +53,9 @@
                 </div>
 
                 <div>
-                    <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">Create</button>
                 </div>
+                <p><em>@statusMessage</em></p>
                 <h1></h1>
 
 
@@ -62,18 +67,36 @@
 
 
 @code {
+
+    private string? statusMessage = null;
+
     [SupplyParameterFromForm]
     private PatientDto patientDtoGet { get; set; }
-
     
+
+    private List<PatientDto> patientListDto = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
     protected override void OnInitialized() => patientDtoGet ??= new(Guid.NewGuid(), new DateOnly(1980, 12, 31), "Surname", "Name", "Sex", "Address", "Phone");
 
-
+    string link = "api/patientms/";
 
     public async Task PostPatientDto()
     {
-        
-        
+        patientListDto.Add(patientDtoGet);
+        var result = await httpClient.PostAsJsonAsync<List<PatientDto>>(link, patientListDto);
+
+        if (result.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("/patients", true);
+        }
+        else
+        {
+            patientListDto.Remove(patientDtoGet);
+            statusMessage = result.ToString();
+        }  
     }
 
 
