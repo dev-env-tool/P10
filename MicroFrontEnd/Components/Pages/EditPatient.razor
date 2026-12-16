@@ -99,9 +99,9 @@ else
 
     protected async Task GetPatientDtoById(Guid patientIdDto)
     {
-        string link = string.Concat("api/patientms/", patientIdDto);
+        string internallink = string.Concat(link, patientIdDto);
 
-        var result = await httpClient.GetAsync(link);
+        var result = await httpClient.GetAsync(internallink);
 
         if (result.IsSuccessStatusCode)
         {

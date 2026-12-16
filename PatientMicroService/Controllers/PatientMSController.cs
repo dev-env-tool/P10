@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PatientMicroService.Services;
 using SharedLibrary;
+using System.Runtime.ConstrainedExecution;
 
 namespace PatientMicroService.Controllers
 {
@@ -34,14 +35,35 @@ namespace PatientMicroService.Controllers
         }
 
         [HttpPost]
-        //[Route("")]
         public void CreatePatientDtos([FromBody] List<PatientDto> patientDto)
         {
-            _patientservice.CreatePatientDtos(patientDto);
+            PatientDto patientDtoToCreate = patientDto.FirstOrDefault();
+
+            if (!TryValidateModel(patientDto))
+            {
+
+            }
+            Dictionary<string, string> modelErrorsForPatientDto = _patientservice.CheckPatientDtoModelErrors(patientDtoToCreate);
+
+            foreach (var key in modelErrorsForPatientDto)
+            {
+                string field = key.Key;
+                string error = key.Value;
+
+                ModelState.AddModelError(field, error);
+            }
+
+            if (ModelState.IsValid)
+            {
+                _patientservice.CreatePatientDtos(patientDto);
+            }
+            else
+            {
+                return;
+            }   
         }
 
         [HttpPut]
-        //[Route("")]
         public void UpdatePatientDto([FromBody] List<PatientDto> patientDto)
         {
             _patientservice.UpdatePatientDto(patientDto);

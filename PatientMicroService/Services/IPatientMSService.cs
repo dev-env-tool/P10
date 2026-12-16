@@ -11,5 +11,6 @@ namespace PatientMicroService.Services
         IEnumerable<Patient> CreatePatientDtos(List<PatientDto> patientsDto);
         public IEnumerable<Patient> UpdatePatientDto(List<PatientDto> patientsDto);
         void DeletePatientDtoById(Guid patientsDtoId);
+        Dictionary<string, string> CheckPatientDtoModelErrors(PatientDto patientDto);
     }
 }
