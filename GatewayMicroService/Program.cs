@@ -59,7 +59,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseMiddleware<InterceptMiddleware>();
-app.UseMiddleware<ConnectionCheckMiddleware>();
+app.UseMiddleware<ConnectionCheckMiddleware>();  
 app.UseAuthorization();
 
 app.UseEndpoints(endpoints =>
