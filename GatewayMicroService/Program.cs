@@ -46,13 +46,27 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MigrateDatabase();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "gateway");
+    });
+    
 }
 
+
+
+
 app.UseHttpsRedirection();
+app.UseRouting();
 app.UseMiddleware<InterceptMiddleware>();
-//app.UseMiddleware<ConnectionCheckMiddleware>();
+app.UseMiddleware<ConnectionCheckMiddleware>();
 app.UseAuthorization();
-app.MapControllers();
+
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+});
+
 
 await IdentitySeedData.EnsurePopulated(app);
 

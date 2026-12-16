@@ -5,7 +5,7 @@ namespace GatewayMicroService.Services
 {
     public interface ILoginService
     {
-        Task<Microsoft.AspNetCore.Identity.SignInResult> Login([FromBody] LoginDto loginModel);
+        Task<Microsoft.AspNetCore.Identity.SignInResult> Login([FromBody] LoginDto loginDto);
         Task<bool> Logout();
     }
 }
