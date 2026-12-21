@@ -17,7 +17,9 @@
                 }
                 else if (!httpContext.User.Identity.IsAuthenticated && httpContext.GetEndpoint() != null)
                 {
-                    if(httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Login (GatewayMicroService)"))
+                    if(httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Login (GatewayMicroService)") ||
+                        httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.GetLoginResponseDtoById (GatewayMicroService)") ||
+                            httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Logout (GatewayMicroService)"))
                     {
                         await next(httpContext);
                     }

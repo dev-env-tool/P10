@@ -34,6 +34,42 @@ namespace P7CreateRestApi.Services
             return Microsoft.AspNetCore.Identity.SignInResult.Failed;
         }
 
+        public async Task<LoginResponseDto> GetResponseLoginDto(LoginDto loginDto)
+        {
+
+            if(loginDto != null)
+            {
+                LoginResponseDto responseLoginDto = new();
+                var foundUser = await _userManager.FindByEmailAsync(loginDto.Email);
+                responseLoginDto.Id = foundUser.Id;
+                responseLoginDto.Email = foundUser.Email;
+                responseLoginDto.UserName = foundUser.UserName;
+                responseLoginDto.SecurityStamp = foundUser.SecurityStamp;
+
+                return responseLoginDto;
+            }
+            return null;       
+        }
+
+        public async Task<LoginResponseDto> GetLoginResponseDtoById(string id)
+        {
+
+            if (id != null)
+            {
+                IdentityUser identityUser = await _userManager.FindByIdAsync(id);
+                if (identityUser != null)
+                {
+                    LoginResponseDto loginResponseDto = new();
+                    loginResponseDto.Id = identityUser.Id;
+                    loginResponseDto.Email = identityUser.Email;
+                    loginResponseDto.SecurityStamp = identityUser.SecurityStamp;
+                    loginResponseDto.UserName = identityUser.UserName;
+                    return loginResponseDto;
+                }
+            }
+            return null;
+        }
+
         public async Task<bool> Logout()
         {
             var result = _signInManager.SignOutAsync();

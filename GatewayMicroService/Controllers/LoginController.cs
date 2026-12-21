@@ -1,4 +1,5 @@
 using GatewayMicroService.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SharedLibrary;
 
@@ -10,7 +11,6 @@ namespace GatewayMicroService.Controllers
     public class LoginController : ControllerBase
     {
         private readonly ILoginService _iLoginService;
-
         public LoginController(ILoginService loginService)
         {
             _iLoginService = loginService;
@@ -19,17 +19,41 @@ namespace GatewayMicroService.Controllers
 
         [HttpPost]
         [Route("login")]
-        public async Task<IActionResult> Login([FromBody] LoginDto loginModel)
+        public async Task<LoginResponseDto> Login([FromBody] LoginDto loginDto)
         {
-            var result = await _iLoginService.Login(loginModel);
+            var result = await _iLoginService.Login(loginDto);
+
             if (result.Succeeded)
             {
-                return Ok("Connected");
+                LoginResponseDto responseLoginDto = await _iLoginService.GetResponseLoginDto(loginDto);
+                return responseLoginDto;
             }
-            return BadRequest("Access denied");
+            else
+            { 
+                return null;
+            }
         }
 
 
+        [HttpGet]
+        [Route("loginresponsedto/{id}")]
+        public async Task<LoginResponseDto> GetLoginResponseDtoById(Guid id)
+        {
+            var user = await _iLoginService.GetLoginResponseDtoById(id.ToString());
+            
+
+            if (user != null)
+            {
+                return user;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        
+        
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout()

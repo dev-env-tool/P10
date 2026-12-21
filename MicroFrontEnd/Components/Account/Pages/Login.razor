@@ -1,17 +1,25 @@
 ﻿@page "/Account/Login"
 
-@using System.ComponentModel.DataAnnotations
+@using System.Net
+@using System.Security.Claims
 @using MicroFrontEnd.Data
+@using MicroFrontEnd.Services
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
 @using SharedLibrary
 
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject ILogger<Login> Logger
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject ISessionStoreService SessionStore
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 @inject HttpClient httpClient
+@inject IOptions<IdentityOptions> IdentityOptionsAccessor
+
 
 <PageTitle>Log in</PageTitle>
 
@@ -73,7 +81,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Input ??= new();
         LoginDto ??= new();
 
         editContext = new EditContext(LoginDto);
@@ -84,6 +91,7 @@
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
         }
     }
+
 
     public async Task LoginUser()
     {
@@ -97,62 +105,81 @@
         }
 
         SignInResult result;
-        // if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
-        // {
-        //     // When performing passkey sign-in, don't perform form validation.
-        //     result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
-        // }
 
-        // If doing a password sign-in, validate the form.
+
         if (!editContext.Validate())
         {
             return;
         }
 
-        // This doesn't count login failures towards account lockout
-        // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-        // result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
-        var result2 = await httpClient.PostAsJsonAsync<LoginDto>(internalLink, LoginDto);
+        CookieContainer cookies = new CookieContainer();
+
+        using var handler = new HttpClientHandler
+        {
+            UseCookies = true,
+            CookieContainer = cookies
+        };
+
+        using var client = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://localhost:7000/gateway/login/login")
+        };
+
+        var result2 = await client.PostAsJsonAsync<LoginDto>("https://localhost:7000/gateway/login/login", LoginDto);
 
         if (result2.IsSuccessStatusCode)
         {
-            Logger.LogInformation("User logged in.");
-            var result3 = await httpClient.GetAsync("api/patientms");
+            var loginResponseDto = await result2.Content.ReadFromJsonAsync<LoginResponseDto>();
 
-            if (result3.IsSuccessStatusCode)
+            if (loginResponseDto is null ||
+                    string.IsNullOrEmpty(loginResponseDto.Id) ||
+                        string.IsNullOrEmpty(loginResponseDto.UserName) ||
+                            string.IsNullOrEmpty(loginResponseDto.SecurityStamp))
             {
-                var patientDtos = result3.Content.ReadFromJsonAsync<List<PatientDto>>();
+                return;
             }
-            else
+
+            var claims = new List<Claim>
             {
-                errorMessage = result3.ToString();
-            }
-            // RedirectManager.RedirectTo(ReturnUrl);
+                new Claim(IdentityOptionsAccessor.Value.ClaimsIdentity.UserIdClaimType, loginResponseDto.Id),
+                new Claim(IdentityOptionsAccessor.Value.ClaimsIdentity.UserNameClaimType, loginResponseDto.UserName),
+                new Claim(IdentityOptionsAccessor.Value.ClaimsIdentity.SecurityStampClaimType, loginResponseDto.SecurityStamp)
+            };
+            CancellationToken ct = new();
+
+            ApplicationUser applicationUser = await UserStore.FindByIdAsync(loginResponseDto.Id, ct);
+            string stamp = await UserManager.GetSecurityStampAsync(applicationUser);
+            Guid sessionId = Guid.NewGuid();
+                
+            IEnumerable<Claim> additionalClaims = new List<Claim>
+            {
+                new Claim("session_gateway_id", sessionId.ToString())
+            };
+
+            SessionStore.CreateSessionGateway(sessionId, cookies);
+            await SignInManager.SignInWithClaimsAsync(applicationUser, true, additionalClaims);
+
+            // var result3 = await httpClient.GetAsync("api/patientms");
+
+            // if (result3.IsSuccessStatusCode)
+            // {
+            //     List<PatientDto> patientDtosList = [];
+            //     var patientDtos = result3.Content.ReadFromJsonAsync<List<PatientDto>>();
+            //     foreach (var patientDto in patientDtos.Result)
+            //     {
+            //         patientDtosList.Add(patientDto);
+            //     }
+            // }
+            // else
+            // {
+            //     errorMessage = result3.ToString();
+            // }
+            NavigationManager.NavigateTo("/", forceLoad: true);
+
         }
-        // else if (result.IsLockedOut)
-        // {
-        //     Logger.LogWarning("User account locked out.");
-        //     RedirectManager.RedirectTo("Account/Lockout");
-        // }
         else
         {
             errorMessage = result2.ToString();
         }
     }
-
-    // private sealed class InputModel
-    // {
-    //     [Required]
-    //     [EmailAddress]
-    //     public string Email { get; set; } = "";
-
-    //     [Required]
-    //     [DataType(DataType.Password)]
-    //     public string Password { get; set; } = "";
-
-    //     [Display(Name = "Remember me?")]
-    //     public bool RememberMe { get; set; }
-
-    //     public PasskeyInputModel? Passkey { get; set; }
-    // }
 }

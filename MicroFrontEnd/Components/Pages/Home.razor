@@ -1,4 +1,7 @@
 ﻿@page "/"
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
+
 
 <PageTitle>Home</PageTitle>
 
@@ -6,3 +9,13 @@
 <h2>Home</h2>
 
 
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var state =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var isAuthenticated = state.User.Identity?.IsAuthenticated;
+        // Placez un point d’arrêt ici.
+    }
+}

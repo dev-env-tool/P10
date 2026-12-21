@@ -11,17 +11,20 @@ namespace GatewayMicroService.Seed
             {
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
-                string userAdminEmail = "admin@user.com";
-                string userAdminPassword = "Passadmin,123";
+                if(!userManager.Users.Any())
+                { 
+                    string userAdminEmail = "admin@user.com";
+                    string userAdminPassword = "Passadmin,123";
 
-                if (await userManager.FindByEmailAsync(userAdminEmail) == null)
-                {
-                    var userAdmin = new IdentityUser();
-                    userAdmin.UserName = userAdminEmail;
-                    userAdmin.Email = userAdminEmail;
-                    userAdmin.PasswordHash = userAdminPassword;
+                    if (await userManager.FindByEmailAsync(userAdminEmail) == null)
+                    {
+                        var userAdmin = new IdentityUser();
+                        userAdmin.UserName = userAdminEmail;
+                        userAdmin.Email = userAdminEmail;
+                        userAdmin.PasswordHash = userAdminPassword;
 
-                    await userManager.CreateAsync(userAdmin, userAdminPassword);
+                        await userManager.CreateAsync(userAdmin, userAdminPassword);
+                    }
                 }
             }
         }

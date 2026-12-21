@@ -1,9 +1,15 @@
 using MicroFrontEnd.Components;
 using MicroFrontEnd.Components.Account;
 using MicroFrontEnd.Data;
+using MicroFrontEnd.Services;
+using MicroFrontEnd.UserStore;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Session;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,9 +17,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+builder.Services.AddScoped<IMemoryCache, MemoryCache>();
+builder.Services.AddScoped<ISessionStoreService, SessionStoreService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -33,6 +43,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddUserStore<NewUserStore>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
