@@ -1,9 +1,14 @@
 ﻿@page "/patients"
+@using MicroFrontEnd.Services
 @using SharedLibrary
+
 @attribute [StreamRendering]
 @inject HttpClient httpClient
 @inject IHostEnvironment HostEnvironment
 @inject NavigationManager NavManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ISessionStoreService SessionStore
+@inject IJSRuntime JsRuntime
 @rendermode InteractiveServer
 
 
@@ -74,23 +79,66 @@ else
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    private bool _logoutPending;
 
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_logoutPending)
+        {
+            _logoutPending = false;
+
+            await JsRuntime.InvokeVoidAsync(
+                "submitFormById",
+                "logout-form");
+            
+        }
+    }
     protected override async Task OnInitializedAsync()
     {
-        var result = await httpClient.GetAsync("api/patientms");
 
-        if(result.IsSuccessStatusCode)
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
         {
-            var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
-            foreach(var patientDto in patientDtos.Result)
-            {
-                patientDtosList.Add(patientDto);
-            }
+            statusMessage = "401 Not authorized";
         }
         else
         {
-            statusMessage = result.ToString();
-        }          
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                await OnAfterRenderAsync(_logoutPending);
+                NavManager.NavigateTo("/", true);
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.GetAsync("https://localhost:7000/api/patientms");
+
+
+                if(result2.IsSuccessStatusCode)
+                {
+                    var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientDto>>();
+                    foreach(var patientDto in patientDtos.Result)
+                    {
+                        patientDtosList.Add(patientDto);
+                    }
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }  
+            }
+        }
     }
 
     protected async Task NavToPatientDtoDetailsById(Guid patientIdDto)

@@ -21,8 +21,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+builder.Services.AddMemoryCache();
 
-builder.Services.AddScoped<IMemoryCache, MemoryCache>();
 builder.Services.AddScoped<ISessionStoreService, SessionStoreService>();
 
 builder.Services.AddAuthentication(options =>
