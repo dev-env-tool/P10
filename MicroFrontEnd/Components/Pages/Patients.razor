@@ -74,29 +74,46 @@ else
 
     private string? statusMessage = null;
 
-    List<PatientDto> patientDtosList = [];
+    List<PatientDto>? patientDtosList = [];
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
     private bool _logoutPending;
 
+    private async Task<bool> SessionCheck()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+        var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+        if (session is not null)
+        {
+            return true;
+        }
+        else
+        {
+            _logoutPending = true;
+            patientDtosList = null;
+            statusMessage = "401 Not authorized";
+            if (_logoutPending)
+            {
+                _logoutPending = false;
 
+                await JsRuntime.InvokeVoidAsync(
+                    "submitFormById",
+                    "logout-form");
+
+            }
+        }
+        return false;
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_logoutPending)
-        {
-            _logoutPending = false;
-
-            await JsRuntime.InvokeVoidAsync(
-                "submitFormById",
-                "logout-form");
-            
-        }
+        if (!await SessionCheck())
+            return;
     }
     protected override async Task OnInitializedAsync()
     {
-
         var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
 
@@ -109,8 +126,10 @@ else
             var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
             if (session is null)
             {
-                await OnAfterRenderAsync(_logoutPending);
-                NavManager.NavigateTo("/", true);
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
             }
             else
             {
@@ -150,14 +169,46 @@ else
     protected async Task NavToPatientDtoEditById(Guid patientIdDto)
     {
         string link = string.Concat("/editpatient/", patientIdDto);
-        NavManager.NavigateTo(link, true);
+        NavManager.NavigateTo(link, true); 
     }
 
     protected async Task DeletePatient(Guid patientIdDto)
     {
-        string link = string.Concat("api/patientms/", patientIdDto);
-        var result = await httpClient.DeleteAsync(link);
-        NavManager.NavigateTo("/patients", true);
+        string baseAddress = "https://localhost:7000/api/patientms/";
+        string link = string.Concat(baseAddress, patientIdDto);
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
+        {
+            statusMessage = "401 Not authorized";
+        }
+        else
+        {
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.DeleteAsync(link);
+                NavManager.NavigateTo("/patients", true);
+            }
+        }
+        
     }
 
 

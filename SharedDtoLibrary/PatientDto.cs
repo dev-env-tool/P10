@@ -17,6 +17,7 @@ namespace SharedLibrary
         public string PatientNameDto { get; set; }
 
         [Required(ErrorMessageResourceType = typeof(PatientDtoErrorMessages), ErrorMessageResourceName = "ErrorMissingPatientSexDto")]
+
         public string PatientSexDto { get; set; }
 
         [Required(ErrorMessageResourceType = typeof(PatientDtoErrorMessages), ErrorMessageResourceName = "ErrorMissingAdressDto")]

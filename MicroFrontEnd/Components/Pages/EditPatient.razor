@@ -1,13 +1,13 @@
 ﻿@page "/editpatient/{patientDtoId:guid}"
-
-
+@using MicroFrontEnd.Services
 @using SharedLibrary
 @attribute [StreamRendering]
 @inject HttpClient httpClient
 @inject IHostEnvironment HostEnvironment
 @inject NavigationManager NavManager
 @rendermode InteractiveServer
-
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ISessionStoreService SessionStore
 
 <PageTitle>Edit patient</PageTitle>
 
@@ -36,9 +36,9 @@ else
                         <ValidationMessage For="() => patientDtoGet.PatientNameDto" class="text-danger" />
                     </div>
                     <div class="form-floating mb-3">
-                        <InputDate @bind-Value="patientDtoGet.PatientBirthDateDto" id="patientDtoGet.PatientSurnameDto" class="form-control" aria-required="true" placeholder="Surname example" />
-                        <label for="patientDtoGet.PatientSurnameDto" class="form-label">Birth date</label>
-                        <ValidationMessage For="() => patientDtoGet.PatientSurnameDto" class="text-danger" />
+                        <InputDate @bind-Value="patientDtoGet.PatientBirthDateDto" id="patientDtoGet.PatientBirthDateDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                        <label for="patientDtoGet.PatientBirthDateDto" class="form-label">Birth date</label>
+                        <ValidationMessage For="() => patientDtoGet.PatientBirthDateDto" class="text-danger" />
                     </div>
                     <div class="form-floating mb-3">
                         <InputText @bind-Value="patientDtoGet.PatientSexDto" id="patientDtoGet.PatientSexDto" class="form-control" aria-required="true" placeholder="Sex" />
@@ -87,8 +87,9 @@ else
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
-    private string link = "api/patientms/";
+    // private string link = "api/patientms/";
 
+    private bool _logoutPending;
 
 
     protected override async Task OnInitializedAsync()
@@ -99,35 +100,125 @@ else
 
     protected async Task GetPatientDtoById(Guid patientIdDto)
     {
-        string internallink = string.Concat(link, patientIdDto);
+        // string internallink = string.Concat(link, patientIdDto);
 
-        var result = await httpClient.GetAsync(internallink);
+        // var result = await httpClient.GetAsync(internallink);
 
-        if (result.IsSuccessStatusCode)
+        // if (result.IsSuccessStatusCode)
+        // {
+        //     var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
+        //     patientDtoGet = patientDtos.Result.FirstOrDefault();
+        // }
+        // else
+        // {
+        //     statusMessage = result.ToString();
+        // }
+
+        string baseAddress = "https://localhost:7000/api/patientms/";
+        string link = string.Concat(baseAddress, patientIdDto);
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
         {
-            var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
-            patientDtoGet = patientDtos.Result.FirstOrDefault();
+            statusMessage = "401 Not authorized";
         }
         else
         {
-            statusMessage = result.ToString();
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.GetAsync(link);
+
+
+                if (result2.IsSuccessStatusCode)
+                {
+                    var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientDto>>();
+                    patientDtoGet = patientDtos.Result.FirstOrDefault();
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }
+            }
         }
     }
 
     public async Task PutPatientDto()
     {
-        patientDtosList.Add(patientDtoGet);
-        var result = await httpClient.PutAsJsonAsync<List<PatientDto>>(link, patientDtosList);
+        // patientDtosList.Add(patientDtoGet);
+        // var result = await httpClient.PutAsJsonAsync<List<PatientDto>>(link, patientDtosList);
 
-        if (result.IsSuccessStatusCode)
+        // if (result.IsSuccessStatusCode)
+        // {
+        //     NavManager.NavigateTo("/patients", true);
+        // }
+        // else
+        // {
+        //     patientDtosList.Remove(patientDtoGet);
+        //     statusMessage = result.ToString();
+        // }  
+
+        string baseAddress = "https://localhost:7000/api/patientms";
+
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
         {
-            NavManager.NavigateTo("/patients", true);
+            statusMessage = "401 Not authorized";
         }
         else
         {
-            patientDtosList.Remove(patientDtoGet);
-            statusMessage = result.ToString();
-        }  
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                patientDtosList.Add(patientDtoGet);
+                using var result2 = await client.PutAsJsonAsync<List<PatientDto>>(baseAddress, patientDtosList);
+
+
+                if (result2.IsSuccessStatusCode)
+                {
+                    NavManager.NavigateTo("/patients", true);
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }
+            }
+        }
     }
 
 

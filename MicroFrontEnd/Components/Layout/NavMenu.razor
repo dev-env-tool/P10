@@ -18,17 +18,7 @@
             </NavLink>
         </div> *@
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="newpatient">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> New patient
-            </NavLink>
-        </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="patients">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Patients
-            </NavLink>
-        </div>
 
 
         <AuthorizeView>
@@ -38,6 +28,17 @@
                         <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
                     </NavLink>
                 </div> *@
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="newpatient">
+                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> New patient
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="patients">
+                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Patients
+                    </NavLink>
+                </div>
                 <div class="nav-item px-3">
                     <form id="logout-form" action="Account/Logout" method="post">
                         <AntiforgeryToken />
@@ -78,5 +79,6 @@
     {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
+
 }
 

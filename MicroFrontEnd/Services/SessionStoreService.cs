@@ -20,7 +20,7 @@ namespace MicroFrontEnd.Services
                 (
                     id,
                     cookieContainer,
-                    DateTimeOffset.UtcNow.AddMinutes(1)
+                    DateTimeOffset.UtcNow.AddMinutes(5)
                 );
             
             using (var entry = _imemoryCache.CreateEntry(id))
