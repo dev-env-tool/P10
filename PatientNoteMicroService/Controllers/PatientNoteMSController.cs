@@ -19,19 +19,19 @@ namespace PatientNoteMicroService.Controllers
             _PatientNoteservice = PatientNoteservice;
         }
 
-        [HttpGet]
-        //[Route("")]
-        public IEnumerable<PatientNoteDto> GetAllPatientNoteDtos()
-        {
-            return _PatientNoteservice.GetAllPatientNoteDtos();
-        }
+        //[HttpGet]
+        ////[Route("")]
+        //public IEnumerable<PatientNoteDto> GetAllPatientNoteDtos()
+        //{
+        //    return _PatientNoteservice.GetAllPatientNoteDtos();
+        //}
 
 
         [HttpGet]
         [Route("{PatientNoteDtoId}")]
-        public IEnumerable<PatientNoteDto> GetPatientNoteDtosById(Guid PatientNoteDtoId)
+        public IEnumerable<PatientNoteDto> GetPatientNoteDtosByPatientId(Guid PatientNoteDtoId)
         {
-            return _PatientNoteservice.GetPatientNoteDtosById(PatientNoteDtoId);
+            return _PatientNoteservice.GetPatientNoteDtosByPatientId(PatientNoteDtoId);
         }
 
         [HttpPost]

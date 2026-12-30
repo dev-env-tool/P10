@@ -6,6 +6,7 @@ namespace SharedLibrary
     {
         public async Task InvokeAsync(HttpContext httpContext)
         {
+            string h =  httpContext.Request.Path;
             var referrer = httpContext.Request.Headers["referrer"].FirstOrDefault();
             if (string.IsNullOrEmpty(referrer))
             {

@@ -1,4 +1,4 @@
-﻿@page "/createpatientnote"
+﻿@page "/createpatientnote/{patientDtoId:guid}"
 @using MicroFrontEnd.Services
 @using SharedLibrary
 @attribute [StreamRendering]
@@ -52,8 +52,10 @@ else
     [Parameter]
     public Guid patientDtoId { get; set; }
 
+
     [SupplyParameterFromForm]
-    private PatientNoteDto patientNoteDtoGet { get; set; }
+    private PatientNoteDto patientNoteDtoGet { get; set; } 
+    // = new(Guid.NewGuid(), , DateTime.Now, "");
 
 
     private List<PatientNoteDto> patientNoteDtosList = [];
@@ -68,58 +70,58 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await GetPatientDtoById(patientDtoId);
+        // await GetPatientDtoById(patientDtoId);
     }
 
 
-    protected async Task GetPatientDtoById(Guid patientIdDto)
-    {
+    // protected async Task GetPatientDtoById(Guid patientIdDto)
+    // {
 
-        string baseAddress = "https://localhost:7000/api/patientnotems/";
-        string link = string.Concat(baseAddress, patientIdDto);
+    //     string baseAddress = "https://localhost:7000/api/patientnotems/";
+    //     string link = string.Concat(baseAddress, patientIdDto);
 
-        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+    //     var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+    //     var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
 
-        if (string.IsNullOrEmpty(sessionId))
-        {
-            statusMessage = "401 Not authorized";
-        }
-        else
-        {
-            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
-            if (session is null)
-            {
-                _logoutPending = true;
-                patientNoteDtosList = null;
-                statusMessage = "401 Not authorized";
-                return;
-            }
-            else
-            {
-                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
-                using var handler = new HttpClientHandler
-                {
-                    UseCookies = true,
-                    CookieContainer = session.CookieContainer
-                };
-                using var client = new HttpClient(handler);
-                Guid guid = new Guid(sessionId);
-                using var result2 = await client.GetAsync(link);
+    //     if (string.IsNullOrEmpty(sessionId))
+    //     {
+    //         statusMessage = "401 Not authorized";
+    //     }
+    //     else
+    //     {
+    //         var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+    //         if (session is null)
+    //         {
+    //             _logoutPending = true;
+    //             patientNoteDtosList = null;
+    //             statusMessage = "401 Not authorized";
+    //             return;
+    //         }
+    //         else
+    //         {
+    //             var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+    //             using var handler = new HttpClientHandler
+    //             {
+    //                 UseCookies = true,
+    //                 CookieContainer = session.CookieContainer
+    //             };
+    //             using var client = new HttpClient(handler);
+    //             Guid guid = new Guid(sessionId);
+    //             using var result2 = await client.GetAsync(link);
 
 
-                if (result2.IsSuccessStatusCode)
-                {
-                    var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientNoteDto>>();
-                    patientNoteDtoGet = patientDtos.Result.FirstOrDefault();
-                }
-                else
-                {
-                    statusMessage = result2.ToString();
-                }
-            }
-        }
-    }
+    //             if (result2.IsSuccessStatusCode)
+    //             {
+    //                 var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientNoteDto>>();
+    //                 patientNoteDtoGet = patientDtos.Result.FirstOrDefault();
+    //             }
+    //             else
+    //             {
+    //                 statusMessage = result2.ToString();
+    //             }
+    //         }
+    //     }
+    // }
 
     public async Task PostPatientNoteDto()
     {

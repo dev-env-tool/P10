@@ -181,6 +181,91 @@ else
                     {
                         patientDtosList.Add(patientDto);
                     }
+                    // await GetPatientNotesDtoByPatientId(patientIdDto);
+                    var session2 = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+                    if (session2 is null)
+                    {
+                        _logoutPending = true;
+                        patientDtosList = null;
+                        statusMessage = "401 Not authorized";
+                        return;
+                    }
+                    var cookies2 = session2.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                    using var handler2 = new HttpClientHandler
+                    {
+                        UseCookies = true,
+                        CookieContainer = session2.CookieContainer
+                    };
+                    using var client2 = new HttpClient(handler);
+                    string baseAddress2 = "https://localhost:7000/api/patientnotems/";
+                    string link2 = string.Concat(baseAddress2, patientIdDto);
+
+                    using var result3 = await client2.GetAsync(link2);
+
+                    if (result3.IsSuccessStatusCode)
+                    {
+                        var patientNoteDtos = result3.Content.ReadFromJsonAsync<List<PatientNoteDto>>();
+                        foreach (var patientNoteDto in patientNoteDtos.Result)
+                        {
+                            patientNoteDtosList.Add(patientNoteDto);
+                        }
+                    }
+
+
+
+
+
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }
+            }
+        }
+    }
+    protected async Task GetPatientNotesDtoByPatientId(Guid patientIdDto)
+    {
+
+        string baseAddress = "https://localhost:7000/api/patientnotems/";
+        string link = string.Concat(baseAddress, patientIdDto);
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
+        {
+            statusMessage = "401 Not authorized";
+        }
+        else
+        {
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.GetAsync(link);
+
+
+                if (result2.IsSuccessStatusCode)
+                {
+                    var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientNoteDto>>();
+                    foreach (var patientDto in patientDtos.Result)
+                    {
+                        patientNoteDtosList.Add(patientDto);
+                    }
                 }
                 else
                 {

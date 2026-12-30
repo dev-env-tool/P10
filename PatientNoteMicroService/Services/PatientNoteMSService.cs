@@ -23,9 +23,9 @@ namespace PatientNoteMicroService.Services
             return MapToPatientNoteDto(patientNoteEntities);
         }
 
-        public IEnumerable<PatientNoteDto> GetPatientNoteDtosById(Guid patientNoteDtoId)
+        public IEnumerable<PatientNoteDto> GetPatientNoteDtosByPatientId(Guid patientNoteDtoPatientId)
         {
-            IEnumerable<PatientNote> patientNoteEntities = _patientNoteRepository.GetAllPatientNotes().Where(p => p.PatientNoteId == patientNoteDtoId);
+            IEnumerable<PatientNote> patientNoteEntities = _patientNoteRepository.GetAllPatientNotes().Where(p => p.PatientNotePatientId == patientNoteDtoPatientId);
             return MapToPatientNoteDto(patientNoteEntities);
         }
 

@@ -4,8 +4,8 @@
     {
             public async Task Invoke(HttpContext httpContext)
             {
-                //string test = httpContext.GetEndpoint().ToString();
-                //bool booltest = httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Login (GatewayMicroService)");
+            //string test = httpContext.GetEndpoint().ToString();
+            //bool booltest = httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Login (GatewayMicroService)");
 
 
 
@@ -15,6 +15,7 @@
                 {
                     await next(httpContext);
                 }
+
                 else if (!httpContext.User.Identity.IsAuthenticated && httpContext.GetEndpoint() != null)
                 {
                     if(httpContext.GetEndpoint().ToString().Equals("GatewayMicroService.Controllers.LoginController.Login (GatewayMicroService)") ||

@@ -13,6 +13,7 @@
       ]
     },
 
+
     {
       "UpstreamPathTemplate": "/api/patientnotems/{patientDtoId}",
       "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],

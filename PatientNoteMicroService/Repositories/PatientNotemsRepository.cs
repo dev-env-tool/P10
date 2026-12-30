@@ -1,33 +1,23 @@
-﻿using Microsoft.AspNetCore.DataProtection.Repositories;
-using Microsoft.Extensions.Options;
-using MongoDB.Driver;
+﻿using MongoDB.Driver;
 using PatientNoteMicroService.Classes;
-using SharedLibrary;
-using static PatientNoteMicroService.Repositories.PatientNoteMSRepository;
+using PatientNoteMicroService.Context;
 
 namespace PatientNoteMicroService.Repositories
 {
-    //public interface IPatientNoteMSRepository : IPatientNoteRepository<PatientNoteDto>
-    //{
-    //}
 
     public class PatientNoteMSRepository : IPatientNoteMSRepository
     {
-        //public PatientNoteRepository(IOptions<PatientNoteDatabaseSettings> settings) : base(settings)
-        //{
-        //}
 
+        private static MongoDbContext? _patientNotes;
 
-        private readonly IMongoCollection<PatientNote>? _patientNotes;
-
-        public PatientNoteMSRepository(IMongoCollection<PatientNoteDto> context)
+        public PatientNoteMSRepository(MongoDbContext context)
         {
-            _patientNotes = context.Database?.GetCollection<PatientNote>("PatientNotes");
+            _patientNotes = context;
         }
 
         public List<PatientNote> GetAllPatientNotes()
         {
-            IEnumerable<PatientNote> patients = _patientNotes.Find(FilterDefinition<PatientNote>.Empty).ToEnumerable();
+            IEnumerable<PatientNote> patients = _patientNotes.PatientNotes.ToList();
             return patients.ToList();
         }
 
@@ -37,33 +27,36 @@ namespace PatientNoteMicroService.Repositories
             {
                 foreach (var patientNote in patientNotes)
                 {
-                    _patientNotes.InsertOne(patientNote);
+                    _patientNotes.PatientNotes.Add(patientNote);
+                    _patientNotes.SaveChanges();
                 }
             }
         }
         public void UpdatePatientNote(PatientNote patientNote)
         {
-            var patientNoteFilterToFind = GetPatientNoteFilterById(patientNote.PatientNoteId);
+            var patientNoteFilterToFind = GetPatientNoteById(patientNote.PatientNoteId);
 
             if (patientNoteFilterToFind != null)
             {
-                _patientNotes.ReplaceOne(patientNoteFilterToFind, patientNote);
+                _patientNotes.PatientNotes.Append(patientNote);
+                _patientNotes.SaveChanges();
             }
         }
 
         public void DeletePatientNoteById(Guid id)
         {
-            var patientNote = GetPatientNoteFilterById(id);
+            var patientNote = GetPatientNoteById(id);
             if (patientNote != null)
             {
-                _patientNotes!.DeleteOne(patientNote);
+                _patientNotes!.PatientNotes.Remove(patientNote);
+                _patientNotes.SaveChanges();
             }
         }
 
-        public FilterDefinition<PatientNote> GetPatientNoteFilterById(Guid id)
+        public PatientNote GetPatientNoteById(Guid id)
         {
-            var filter = Builders<PatientNote>.Filter.Eq(p => p.PatientNoteId, id);
-            return filter;
+            PatientNote patientNote = _patientNotes.PatientNotes.Where(p => p.PatientNoteId == id).FirstOrDefault();
+            return patientNote;
         }
     }
 

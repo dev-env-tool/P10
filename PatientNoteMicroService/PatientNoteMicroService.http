@@ -1,4 +1,4 @@
-@PatientNoteMicroService_HostAddress = http://localhost:5246
+@PatientNoteMicroService_HostAddress = http://localhost:7002
 
 GET {{PatientNoteMicroService_HostAddress}}/weatherforecast/
 Accept: application/json

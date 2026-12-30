@@ -4,6 +4,8 @@ using MongoDB.Driver;
 using PatientNoteMicroService;
 using PatientNoteMicroService.Classes;
 using PatientNoteMicroService.Context;
+using PatientNoteMicroService.Repositories;
+using PatientNoteMicroService.Services;
 using SharedLibrary;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,8 +19,9 @@ options.UseMongoDB(builder.Configuration.GetSection("PatientNoteDatabase:Connect
 builder.Configuration.GetSection("PatientNoteDatabase:DatabaseName").Value));
 //options.UseMongoDB("mongodb://localhost:27017","PatientNoteDB"));
 
-//builder.Services.AddScoped<IPatientNoteMSRepository, PatientNoteMSRepository>();
-//builder.Services.AddScoped<IPatientNoteMSService, PatientNoteNoteMSService>();
+builder.Services.AddScoped<IPatientNoteMSService, PatientNoteNoteMSService>();
+builder.Services.AddScoped<IPatientNoteMSRepository, PatientNoteMSRepository>();
+
 
 // Add services to the container.
 
@@ -60,7 +63,7 @@ catch (MongoException e)
 bool canConnect = context.Database.CanConnect();
 Console.WriteLine(canConnect ? "MongoDB Connection OK" : "MongoDB connection failed");
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
 app.UseAuthorization();
 app.UseMiddleware<RestrictAccessMiddleware>();
