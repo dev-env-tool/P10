@@ -56,16 +56,75 @@ else
             }
         </tbody>
     </table>
+
+    <h1>Patient Notes</h1>
+
+    <button type="button" class=" btn btn-info"
+            @onclick="() => NavToCreatePatientNote()">
+        Create Note
+    </button>
+
+    @if (statusMessageNotes != null)
+    {
+        <p><em>@statusMessageNotes</em></p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>Note</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (patientNoteDtosList != null && patientNoteDtosList.Any())
+                {
+                    @foreach (var patientNoteDto in patientNoteDtosList)
+                    {
+                        <tr>
+                            <td>@patientNoteDto.PatientNoteDateTimeDto</td>
+                            <td>@patientNoteDto.PatientNoteContentDto</td>
+                            <td>
+                                <button type="button" class=" btn btn-info"
+                                        @onclick="() => NavToPatientNoteDtoEditById(patientNoteDto.PatientNoteIdDto)">
+                                    Edit
+                                </button>
+                            </td>
+                            <td>
+                                <button type="button" class=" btn btn-danger"
+                                        @onclick="() => DeletePatientNote(patientNoteDto.PatientNoteIdDto)">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3">No notes found for this patient.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    }
 }
 
 @code {
 
     private string? statusMessage = null;
+    private string? statusMessageNotes = null;
 
     [Parameter]
     public Guid patientDtoId { get; set; }
 
     List<PatientDto> patientDtosList = [];
+
+    List<PatientNoteDto> patientNoteDtosList = [];
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -81,22 +140,6 @@ else
 
     protected async Task GetPatientDtoById(Guid patientIdDto)
     {
-        // string link = string.Concat("api/patientms/", patientIdDto);
-
-        // var result = await httpClient.GetAsync(link);
-
-        // if (result.IsSuccessStatusCode)
-        // {
-        //     var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
-        //     foreach (var patientDto in patientDtos.Result)
-        //     {
-        //         patientDtosList.Add(patientDto);
-        //     }
-        // }
-        // else
-        // {
-        //     statusMessage = result.ToString();
-        // }
 
         string baseAddress = "https://localhost:7000/api/patientms/";
         string link = string.Concat(baseAddress, patientIdDto);
@@ -147,5 +190,53 @@ else
         }
     }
 
+    protected async Task NavToPatientNoteDtoEditById(Guid patientIdDto)
+    {
+        string link = string.Concat("/editpatientnote/", patientIdDto);
+        NavManager.NavigateTo(link, true);
+    }
+    protected async Task NavToCreatePatientNote()
+    {
+        string link = "/createpatientnote/";
+        NavManager.NavigateTo(link, true);
+    }
 
+    protected async Task DeletePatientNote(Guid patientIdDto)
+    {
+        string baseAddress = "https://localhost:7000/api/patientnotems/";
+        string link = string.Concat(baseAddress, patientIdDto);
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
+        {
+            statusMessage = "401 Not authorized";
+        }
+        else
+        {
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.DeleteAsync(link);
+                NavManager.NavigateTo("/patients", true);
+            }
+        }
+
+    }
 }

@@ -22,7 +22,7 @@ else
     <div class="row">
         <div class="col-lg-6">
             <section>
-                <EditForm Model="patientDtoGet" method="post" OnSubmit="PutPatientDto" FormName="newPatientDto">
+                <EditForm Model="patientDtoGet" method="post" OnSubmit="PutPatientDto" FormName="editPatientDto">
                     <DataAnnotationsValidator />
                     <hr />                       
                         <div class="form-floating mb-3">
@@ -100,19 +100,6 @@ else
 
     protected async Task GetPatientDtoById(Guid patientIdDto)
     {
-        // string internallink = string.Concat(link, patientIdDto);
-
-        // var result = await httpClient.GetAsync(internallink);
-
-        // if (result.IsSuccessStatusCode)
-        // {
-        //     var patientDtos = result.Content.ReadFromJsonAsync<List<PatientDto>>();
-        //     patientDtoGet = patientDtos.Result.FirstOrDefault();
-        // }
-        // else
-        // {
-        //     statusMessage = result.ToString();
-        // }
 
         string baseAddress = "https://localhost:7000/api/patientms/";
         string link = string.Concat(baseAddress, patientIdDto);
@@ -162,18 +149,6 @@ else
 
     public async Task PutPatientDto()
     {
-        // patientDtosList.Add(patientDtoGet);
-        // var result = await httpClient.PutAsJsonAsync<List<PatientDto>>(link, patientDtosList);
-
-        // if (result.IsSuccessStatusCode)
-        // {
-        //     NavManager.NavigateTo("/patients", true);
-        // }
-        // else
-        // {
-        //     patientDtosList.Remove(patientDtoGet);
-        //     statusMessage = result.ToString();
-        // }  
 
         string baseAddress = "https://localhost:7000/api/patientms";
 
