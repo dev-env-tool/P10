@@ -1,0 +1,175 @@
+﻿@page "/createpatientnote"
+@using MicroFrontEnd.Services
+@using SharedLibrary
+@attribute [StreamRendering]
+@inject HttpClient httpClient
+@inject IHostEnvironment HostEnvironment
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ISessionStoreService SessionStore
+
+<PageTitle>Edit patient</PageTitle>
+
+<p><em>@statusMessage</em></p>
+<h1>Create patient note</h1>
+@if (patientNoteDtoGet == null)
+{
+    <p><em>Loading ...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-6">
+            <section>
+                <EditForm Model="patientNoteDtoGet" method="post" OnSubmit="PostPatientNoteDto" FormName="editPatientNoteDto">
+                    <DataAnnotationsValidator />
+                    <hr />                       
+                        <div class="form-floating mb-3">
+                        <InputText @bind-Value="patientNoteDtoGet.PatientNoteContentDto" id="patientNoteDtoGet.PatientNoteContentDto" class="form-control" aria-required="true" placeholder="Surname example" />
+                        <label for="patientNoteDtoGet.PatientSurnameDto" class="form-label">Note Content</label>
+                        <ValidationMessage For="() => patientNoteDtoGet.PatientNoteContentDto" class="text-danger" />
+                        </div>
+                    <div>
+                        <button type="submit" class="w-100 btn btn-lg btn-primary">Create</button>
+                    </div>
+                    <p><em>@statusMessage</em></p>
+                    <h1></h1>
+
+
+
+                </EditForm>
+            </section>
+        </div>
+    </div>
+
+}
+
+@code {
+
+    private string? statusMessage = null;
+
+    [Parameter]
+    public Guid patientDtoId { get; set; }
+
+    [SupplyParameterFromForm]
+    private PatientNoteDto patientNoteDtoGet { get; set; }
+
+
+    private List<PatientNoteDto> patientNoteDtosList = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // private string link = "api/patientms/";
+
+    private bool _logoutPending;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetPatientDtoById(patientDtoId);
+    }
+
+
+    protected async Task GetPatientDtoById(Guid patientIdDto)
+    {
+
+        string baseAddress = "https://localhost:7000/api/patientnotems/";
+        string link = string.Concat(baseAddress, patientIdDto);
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
+        {
+            statusMessage = "401 Not authorized";
+        }
+        else
+        {
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientNoteDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                using var result2 = await client.GetAsync(link);
+
+
+                if (result2.IsSuccessStatusCode)
+                {
+                    var patientDtos = result2.Content.ReadFromJsonAsync<List<PatientNoteDto>>();
+                    patientNoteDtoGet = patientDtos.Result.FirstOrDefault();
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }
+            }
+        }
+    }
+
+    public async Task PostPatientNoteDto()
+    {
+
+        string baseAddress = "https://localhost:7000/api/patientnotems";
+
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var sessionId = state.User.FindFirst("session_gateway_id")?.Value;
+
+        if (string.IsNullOrEmpty(sessionId))
+        {
+            statusMessage = "401 Not authorized";
+        }
+        else
+        {
+            var session = SessionStore.FindSessionGatewayById(new Guid(sessionId));
+            if (session is null)
+            {
+                _logoutPending = true;
+                patientNoteDtosList = null;
+                statusMessage = "401 Not authorized";
+                return;
+            }
+            else
+            {
+                var cookies = session.CookieContainer.GetCookies(new Uri("https://localhost:7000/api/patientms"));
+                using var handler = new HttpClientHandler
+                {
+                    UseCookies = true,
+                    CookieContainer = session.CookieContainer
+                };
+                using var client = new HttpClient(handler);
+                Guid guid = new Guid(sessionId);
+                patientNoteDtosList.Add(patientNoteDtoGet);
+                using var result2 = await client.PutAsJsonAsync<List<PatientNoteDto>>(baseAddress, patientNoteDtosList);
+
+
+                if (result2.IsSuccessStatusCode)
+                {
+                    NavManager.NavigateTo("/patients", true);
+                }
+                else
+                {
+                    statusMessage = result2.ToString();
+                }
+            }
+        }
+    }
+
+
+
+}

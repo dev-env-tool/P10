@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PatientMicroService.Classes;
 using PatientMicroService.Referential;
+using SharedLibrary;
 
 
 namespace PatientMicroService.Seed
@@ -19,6 +20,7 @@ namespace PatientMicroService.Seed
             {
                 return;
             }
+
 
             Patient patient1 = new
                 (Guid.NewGuid(),new DateOnly(1966, 12, 31),"TestNone","Test",HelperEnum.PatientSex.FEMALE.ToString(),"1 Brookside St","100-222-3333");

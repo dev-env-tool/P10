@@ -11,6 +11,19 @@
           "Port": 7001
         }
       ]
+    },
+
+    {
+      "UpstreamPathTemplate": "/api/patientnotems/{patientDtoId}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/patientnotems/{patientDtoId}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "localhost",
+          "Port": 7002
+        }
+      ]
     }
   ],
 
